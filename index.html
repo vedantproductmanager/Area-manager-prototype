@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Photios · Area manager walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dfe4df;color:#182620;font:15px/1.4 system-ui,sans-serif}.phone{width:min(100%,412px);height:100dvh;max-height:850px;margin:auto;background:#faf9f5;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}.top,.bottom{padding:16px 22px;background:#faf9f5}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e8df}.brand{font-weight:850;font-size:19px;letter-spacing:-.7px}.brand span{color:#426c4e}.avatar{border-radius:50%;background:#e9eddf;padding:9px;font-size:12px;font-weight:800}main{overflow:auto;padding:22px;scrollbar-width:thin}h1,h2,p{margin:0}h1{font-size:34px;line-height:1.06;letter-spacing:-1.6px;margin:7px 0 17px}h2{font-size:17px;letter-spacing:-.3px}.meta{color:#52645b;font-size:12px;font-weight:700}.hero{background:#193329;color:#fffdf5;border-radius:19px;padding:19px;margin-bottom:21px}.hero .meta{color:#d5e2d2}.number{font-size:57px;font-weight:800;letter-spacing:-4px;line-height:1.12;color:#e2f58d}.denom{font-size:24px;color:#d5e2d2;letter-spacing:-1px}.hero p{font-size:14px}.section,.row-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.store{margin-top:9px;padding:10px 12px;border:1px solid #dde3d9;border-radius:12px;background:#fff}.store label{display:flex;gap:9px;align-items:center;min-height:44px;flex:1;font-weight:700}.store input{accent-color:#295b43;width:17px;height:17px;margin:0}.quote{background:#eff2ea;border:0;border-radius:8px;min-width:44px;min-height:44px;font-size:20px;color:#24553b}.track{height:5px;background:#ebefe7;border-radius:8px;margin:2px 0 4px 26px}.track span{height:100%;display:block;background:#679466;border-radius:8px}.count{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px}.bottom{border-top:1px solid #e8e8df;padding-bottom:max(16px,env(safe-area-inset-bottom))}button{font:inherit;cursor:pointer}.primary{background:#dff28e;border:1px solid #c9df75;color:#22351f;border-radius:12px;min-height:49px;width:100%;font-weight:800}.primary:disabled{opacity:.55;cursor:default}.quiet{background:none;border:0;color:#2b5b43;font-weight:750;min-height:44px;padding:0}.panel{border:1px solid #dde3d9;border-radius:14px;padding:16px;margin:12px 0;background:#fff}textarea{display:block;width:100%;min-height:76px;padding:10px;margin-top:6px;border:1px solid #a3b2a3;border-radius:8px;font:inherit}dialog{width:min(360px,calc(100vw - 32px));max-height:80dvh;padding:22px;border:0;border-radius:18px;color:inherit}dialog::backdrop{background:#13291f70}blockquote{margin:15px 0;font-size:20px}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #538758;outline-offset:2px}@media(min-width:540px){.phone{height:calc(100dvh - 40px);margin:20px auto;border:1px solid #becac0;border-radius:28px;box-shadow:0 18px 50px #1b352522}}
+#login input{display:block;width:100%;padding:12px;margin:4px 0 14px;font:inherit;border:1px solid #a3b2a3;border-radius:8px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{display:grid;text-align:left;gap:3px;padding:11px 13px;border:1px solid #dde3d9;border-radius:12px;width:100%;margin-top:8px}.tile span{font-size:20px}.tile small,.issue small,td small{display:block}.bottom{background:var(--paper)}
+.top,.bottom{border-color:#e0e3ee}
+.top{padding-block:12px}.brand span{color:#503ece}.avatar{background:#e6e0ff;color:#41319b}
+.meta{color:#565d74}h1{font-size:39px;font-weight:850;letter-spacing:-2px;margin-bottom:16px}
+.primary{background:var(--accent);border-color:#bfdf59;color:#192507}
+.pulse,.hero{position:relative;isolation:isolate;overflow:hidden;background:#25204f;color:white;padding:17px 16px;border-radius:20px;margin-bottom:13px}
+.pulse-label{font-size:12px;font-weight:650;color:#e0dcfa}
+.pulse-numbers,.store-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pulse-numbers{margin-top:8px}.pulse-numbers strong,.store-summary strong{display:block;font-size:clamp(22px,7vw,32px);letter-spacing:-1px;line-height:1.13}
+.pulse-numbers small,.store-summary small{display:block;font-size:11px}.pulse-numbers > :last-child strong{color:var(--accent)}
+.pulse-art{position:absolute;z-index:-1;width:160px;height:160px;right:-50px;top:-40px;transform:rotate(-24deg);border-radius:44%;background:repeating-radial-gradient(ellipse at center,#8d78fb55 0 1px,transparent 2px 10px)}
+.panel,.store{border-color:#dee2ef}.message{background:#ece8ff;padding:10px 13px}.message p:last-child{font-size:13px}
+.upcoming{border:1px dashed #cdd1df;background:#edeff5;color:#4d5670;line-height:1.22}.upcoming strong{font-size:13px}.upcoming span{font-size:16px}
+.issue{min-height:75px;border-radius:16px}.issue-stat strong{font-size:23px;color:#4932b0;line-height:1}.issue-stat small{white-space:nowrap}
+.store-summary{background:#e9e3ff;padding:12px;border-radius:14px;margin-bottom:12px}.store-summary strong{font-size:20px}
+table{background:white;border-radius:14px;overflow:hidden}thead{background:#25204f;color:white}th,td{padding:8px 5px}tbody tr:nth-child(even){background:#f0eff9}
+.rate{display:inline-block;border-radius:12px;background:#e4efc6;color:#354912;padding:2px 5px;margin-left:3px}
+.track{background:#efebfa}.track span{background:#7359d8}.quote{background:#ebe4ff;color:#4932b0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#6646d5}
+@media(max-width:360px){main{padding-inline:16px}table{font-size:12px}.rate{display:block;width:max-content;margin-left:auto}th,td{padding-inline:4px}}
+
+[hidden]{display:none!important}.top-leading{display:flex;align-items:center;gap:8px}.top{min-height:62px}.top button{min-width:44px;min-height:44px;border:0;border-radius:12px;color:var(--ink)}#nav-back{background:#e9e3ff;font-size:22px}.top .avatar{border-radius:50%;color:#41319b}.signout{margin-top:16px;color:#9a3447}
+#evidence{overflow:hidden}#evidence[open]{display:flex;flex-direction:column}.snippets{overflow:auto;min-height:0;padding-right:4px}.snippet{padding:8px 0;border-bottom:1px solid #dde3e1}.snippet blockquote{font-size:16px;margin:4px 0}.listen{min-height:44px}.quote small{font-size:12px;font-weight:750}
+button.pulse{display:block;width:100%;border:0;text-align:left}.pulse-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.pulse-arrow{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#ffffff24;color:var(--accent);font-size:19px}.pulse:hover .pulse-arrow{background:#ffffff40}.hq-tile{background:#e8e0ff;color:#28204d;border-color:#d8cef8;margin-top:0;min-height:96px}.hq-tile:hover{background:#dfd3ff}.hq-tile .tile-icon{color:#5237bc;font-weight:800}
+
+.pulse-footer{display:flex;justify-content:space-between;gap:8px;margin-top:13px;padding-top:10px;border-top:1px solid #ffffff35;color:#e0dcfa;font-size:12px}.pulse-footer span:first-child{color:var(--accent);font-weight:750}
+.filters{display:flex;gap:8px;margin-bottom:12px}.filters button{min-height:44px;padding:0 13px;border-radius:24px;border:1px solid #deddef;background:white;color:var(--ink)}.filters [aria-pressed=true]{background:#25204f;color:white}.store-list{display:grid;gap:9px}.store-card{width:100%;text-align:left;padding:12px;border:1px solid #dee2ef;border-radius:14px;background:white;color:var(--ink)}.group-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.unread{background:#e6ddff;color:#412797;font-size:11px;font-weight:750;border-radius:10px;padding:3px 6px}.store-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0;color:#565d74;font-size:11px}.store-metrics b{display:block;color:#28204d;font-size:17px}.group-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#565d74;font-size:12px}.group-summary{background:#ede8ff}.thread{display:grid;gap:8px}.bubble{padding:10px 12px;border-radius:12px;background:white;border:1px solid #dee2ef;width:fit-content;max-width:92%;overflow-wrap:anywhere}.bubble strong,.bubble small{font-size:11px;color:#565d74}.mine{justify-self:end;background:#e5f8ac}.composer{display:flex;gap:8px}.composer input{min-width:0;flex:1;border:1px solid #bfc3d4;border-radius:10px;padding:8px;font:inherit}.composer .primary{width:auto;padding:0 12px}
+
+.signed-out .primary{background:#214e40;border-color:#214e40;color:white}.signed-out main{background:radial-gradient(ellipse at 95% 3%,#e1edb7,transparent 48%)}.period{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:700}.period select{font:inherit;color:inherit;border:1px solid #ccd0df;border-radius:10px;background:white;min-height:44px;padding:5px 10px}.directory-metrics{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#525a6e}.directory-metrics b{font-size:20px;color:#25204f}.directory-metrics span:last-child{background:#ebf3cf;color:#314915;border-radius:12px;font-weight:750;padding:4px 7px}.trend{background:#25204f;color:white}.legend{margin:6px 0 10px;font-size:12px;color:#e4dcff}.legend b{color:#ba9dfd}.legend b:nth-child(2){color:#d5fa67;margin-left:12px}.plot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.plot-day{text-align:center}.plot-day small{display:block;font-size:10px}.bars{height:85px;display:flex;align-items:end;justify-content:center;gap:3px;margin-bottom:5px;border-bottom:1px solid #ffffff52}.bars span{height:var(--height);width:25%;background:#ba9dfd;border-radius:3px 3px 0 0}.bars span+span{background:#d5fa67}.recorded-total{display:block;font-size:30px;font-weight:800;color:#322167}.hq-intro{padding:13px 15px;border-radius:13px;background:#25204f;color:white;display:flex;justify-content:space-between;gap:8px;align-items:center}.hq-intro span{font-size:12px;color:#e4dcff}.hq-result{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:7px;padding:12px 9px}.issue-icon{display:grid;place-items:center;background:#e9e0ff;color:#4832a0;border-radius:8px;height:30px}.hq-result .issue-stat strong{font-size:17px;white-space:nowrap}
+
+.today-card{background:#eef3e7;border:1px solid #dfe7d8;border-radius:18px;padding:14px;margin-bottom:10px}.live-label{display:flex;align-items:center;gap:5px;font-size:11px;color:#445b46;white-space:nowrap}.live-label i{width:6px;height:6px;background:#578961;border-radius:50%;animation:pulse-dot 3s ease-in-out infinite}.today-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;align-items:end;margin-top:6px}.today-grid strong,.weekly-revenue{display:block;font-size:31px;font-weight:850;letter-spacing:-1px;line-height:1.1}.today-grid small,.weekly-label{font-size:11px}.today-grid p{font-size:11px;margin-top:4px}.live-bars{display:flex;gap:4px;align-items:end;height:42px}.live-bars i{flex:1;border-radius:4px 4px 0 0;background:#9abb98;transition:height .4s}.live-bars i:last-child{background:#527c56}.trend-label{display:block;margin-top:3px;color:#445b46}.weekly-revenue{margin-top:6px;color:#fff}.weekly-label{display:block;color:#e0dcfa}.pulse-numbers strong{font-size:21px}.pulse::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#fff1 48%,transparent 65%);transform:translateX(-100%);animation:card-glint 8s ease-in-out infinite}.hq-home{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:9px;width:100%;padding:11px;border:1px solid #d8cef8;border-radius:15px;margin:3px 0 26px;text-align:left;color:#28204d}.hq-home .tile-icon{display:grid;place-items:center;height:36px;background:#d9cafd;border-radius:10px}.hq-home small{display:block;font-size:11px}.hq-home b{font-size:11px;border-radius:12px;background:white;padding:4px 7px}.week-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#e9e7f4;padding:4px;border-radius:12px;margin-bottom:12px}.week-picker button{border:0;background:transparent;color:#3e365c;border-radius:9px;font-size:11px;font-weight:750;min-height:44px;padding:3px}.week-picker [aria-pressed=true]{background:#302657;color:white}.store-revenue{color:#4832a0}.store-headline{display:grid;grid-template-columns:1fr 1fr;gap:8px}.store-headline div{background:#eae4ff;border-radius:12px;padding:10px}.store-headline strong,.store-headline small{display:block}.store-headline strong{font-size:22px}
+@keyframes card-glint{0%,65%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}@keyframes pulse-dot{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.pulse::after,.live-label i{animation:none}.live-bars i{transition:none}}
+
+.month-picker{display:flex;gap:8px;margin-bottom:8px}.month-picker button{background:white;border:1px solid #dcd8ea;color:#392d60;border-radius:22px;min-height:44px;padding:5px 14px}.month-picker [aria-pressed=true]{background:#302657;color:white}.week-picker{grid-template-columns:repeat(5,minmax(0,1fr))}.weekly-plot{grid-template-columns:repeat(4,minmax(0,1fr))}.weekly-plot .selected-week{background:#ffffff1d;border-radius:6px}.insight{display:grid;gap:2px;margin-top:8px;padding:8px 10px;border-radius:8px;background:#ffffff16}.insight.improving strong{color:#d5fa67}.insight.declining strong{color:#ffbdc2}.insight small{color:#eee6ff}
+
+.hq-tabs{display:flex;gap:5px;padding:4px;background:#eae6f6;border-radius:13px;margin-bottom:16px}.hq-tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:#3a315e;font-weight:750}.hq-tabs button[aria-pressed=true]{background:#2b214f;color:white}.hq-tabs b{margin-left:4px;font-size:11px}.hq-list-label{font-size:12px;font-weight:750;color:#565d74;margin-bottom:7px}.hq-inbox-card{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px;background:#fff;border:1px solid #dedbed;border-radius:15px;margin-bottom:9px;text-align:left;color:#231c3f}.hq-inbox-card:hover{border-color:#886bce;background:#fbf9ff}.hq-inbox-card .issue-icon{height:34px}.hq-item-title small{display:block;color:#565d74;font-size:11px}.hq-item-data{grid-column:1/-1;display:flex;gap:4px;align-items:center;border-top:1px solid #ece8f5;padding-top:7px;font-size:12px}.hq-item-data span{margin-left:auto;color:#565d74;text-align:right}.report-status{font-size:11px;font-weight:750;border-radius:20px;padding:4px 6px;background:#eaf4cd}.hq-step{display:flex;justify-content:space-between;gap:8px;color:#4932a0;font-size:12px;font-weight:800}.hq-step span{color:#646a7c;font-weight:600}.report-preview{background:#ede8ff;border-radius:16px;padding:14px;margin-bottom:14px}.report-preview p,.report-preview h2{margin-bottom:6px}.scope-tags{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}.scope-tags span{background:white;border-radius:20px;padding:4px 8px;font-size:11px}.report-preview details summary{cursor:pointer;font-size:12px;font-weight:750}.report-preview blockquote{font-size:13px;margin:8px 0}.report-actions{display:flex;align-items:center;gap:10px}.report-actions .primary{flex:1}.save-draft{white-space:nowrap}
+
+.source-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}.source-switch button{min-height:44px;border:1px solid #dedbed;border-radius:10px;background:white;color:#382956;font-weight:750;font-size:13px}.source-switch button[aria-pressed=true]{background:#e8ddff;border-color:#b9a5e9}.issue-trend{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}.issue-trend span{display:grid;grid-template-rows:34px auto;align-items:end;text-align:center}.issue-trend i{height:var(--bar);background:#d5fa67;border-radius:3px 3px 0 0}.issue-trend small{font-size:10px;color:#e8dcff}.mini-trend{width:40px;gap:2px;margin:0 0 0 3px}.mini-trend span{grid-template-rows:14px}.mini-trend i{background:#8268ce}.hq-item-data .issue-trend span{margin:0}
+
+.hour-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:9px;color:#445b46}.yesterday{display:flex;flex-wrap:wrap;column-gap:9px;row-gap:3px;border-top:1px solid #d2decd;margin-top:10px;padding-top:8px;font-size:11px;color:#445b46}.yesterday strong{flex-basis:100%;color:#263b2a}.decision-card{background:#eae2ff;border-radius:13px;padding:11px 13px;margin-bottom:10px}.decision-card strong{display:block;color:#302052}.local-action{display:block;margin-top:10px}.hq-item-title small{margin-top:3px}
+
+.directory-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding:9px 10px;background:#eae4ff;border-radius:12px}.directory-toolbar small,.directory-toolbar strong,.directory-toolbar label span{display:block}.directory-toolbar small,.directory-toolbar label span{font-size:11px;color:#524873}.directory-toolbar strong{font-size:18px}.directory-toolbar select{font:inherit;font-size:11px;color:#302657;max-width:124px;border:1px solid #c6b9df;border-radius:8px;background:white;min-height:36px}.plot-day .week-rate{color:#d5fa67;font-weight:750;margin-top:3px}.source-switch button{font-size:12px}#scope-toggle{font-size:12px}#pace{font-size:9px}
+
+.login-intro{font-size:15px;color:#4e624b;margin:-5px 0 17px}.pace-note{color:#46634a;font-weight:750}.result-count{margin:0 0 6px}.plot-day .chart-tag{color:#dfcdfd}.hq-inbox-card:active,.store-card:active,.hq-home:active{transform:scale(.985)}.hq-inbox-card,.store-card,.hq-home{transition:transform .14s ease}@media(prefers-reduced-motion:reduce){.hq-inbox-card,.store-card,.hq-home{transition:none;transform:none!important}}
+
+.review-heading{display:flex;align-items:center;gap:8px;color:#55486f;font-size:12px;font-weight:750}.review-step,.review-demo{border-radius:20px;padding:4px 8px}.review-step{background:#e8e1fa;color:#412c79}.review-demo{margin-left:auto;border:1px solid #dcd6ea;color:#55506c}.review-title{margin:9px 0 14px}.review-envelope{position:relative;overflow:hidden;background:#282048;color:#fff;border-radius:18px;padding:14px 15px;margin-bottom:12px}.review-envelope::after{content:"";position:absolute;right:-20px;bottom:-45px;width:130px;height:130px;border:1px solid #bca7fc38;border-radius:34px;transform:rotate(26deg);box-shadow:0 0 0 12px #bca7fc16,0 0 0 25px #bca7fc0d;pointer-events:none}.review-recipient{display:flex;align-items:center;gap:9px}.review-recipient small,.review-recipient strong{display:block}.review-recipient small,.review-subject small{color:#e1d8fa;font-size:11px}.review-mark{display:grid;place-items:center;min-width:35px;height:35px;border-radius:10px;background:#4c3978;color:#e5d7ff}.review-subject{margin-top:11px;padding-top:9px;border-top:1px solid #ffffff29}.review-subject h2{font-size:21px}.review-editor,.review-evidence{border:1px solid #ddd8e9;border-radius:15px;background:white;margin-bottom:10px}.review-editor{padding:11px 12px 7px}.review-editor label{font-weight:800}.review-editor small,.review-counter{font-size:11px;color:#5c536e}.review-editor textarea{resize:vertical;background:#f7f5fb;border-color:#ded6ea;min-height:80px;margin-top:7px}.review-counter{text-align:right;margin-top:3px}.review-evidence summary{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:8px;cursor:pointer;padding:10px 12px;min-height:56px;list-style:none}.review-evidence summary::-webkit-details-marker{display:none}.review-evidence summary small{display:block;color:#5c536e}.attachment-icon{background:#ebe4fa;color:#53338d;border-radius:8px;display:grid;place-items:center;height:32px}.review-evidence[open] .evidence-chevron{transform:rotate(180deg)}.evidence-items{padding:0 12px 5px}.evidence-items article{border-top:1px solid #ede8f4;padding:7px 0}.evidence-items article small{font-size:11px;color:#5c536e}.evidence-items blockquote{font:inherit;margin:5px 0}.report-actions .save-draft{min-width:86px;color:#41316a}.report-actions .primary{border-radius:13px}.review-evidence summary:focus-visible{outline:3px solid #6646d5;outline-offset:-3px;border-radius:12px}
+
+.walk-header{height:58px;padding:0 24px;border-bottom:1px solid #d9dcec;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eff0f7;color:#302657}.walk-header strong{letter-spacing:-.4px;font-size:17px}.walk-header span{font-size:12px;font-weight:700}
+.walk-stage{width:min(100%,1000px);margin:auto;padding:20px 24px;display:grid;grid-template-columns:minmax(0,412px) minmax(0,1fr);gap:32px;align-items:start}.walk-stage .phone{margin:0;width:100%;height:clamp(420px,calc(100dvh - 98px),850px)}.walk-aside{max-height:calc(100dvh - 98px);overflow:auto;padding:12px 2px 20px;scrollbar-width:thin}.walk-intro h1{font-size:clamp(26px,4vw,44px);margin:8px 0 9px}.walk-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#51457c;font-weight:850}.walk-intro p,.walk-note p,.walk-direction{font-size:14px;line-height:1.55;color:#494960}.walk-notes{margin-top:18px;border:1px solid #d8d4ea;border-radius:18px;background:#f6f5fb}.walk-notes summary{min-height:44px;padding:12px 16px;cursor:pointer;font-weight:800;color:#42326c}.walk-note{border-top:1px solid #e1dcef;padding:15px 16px}.walk-note h2{font-size:21px;margin:2px 0 8px}.walk-note p+p{margin-top:10px}.walk-direction{padding:12px 2px 0}.walk-direction strong{color:#302657}
+@media(max-width:720px){.walk-header{height:48px;padding:0 14px}.walk-stage{grid-template-columns:minmax(0,1fr);gap:8px;padding:0;max-width:480px}.walk-stage .phone{height:calc(100dvh - 104px);min-height:300px}.walk-aside{padding:0 12px 14px;max-height:none;overflow:visible}.walk-intro,.walk-direction{display:none}.walk-notes{margin:0;border-radius:12px}}
+@media(max-height:520px) and (min-width:721px){.walk-aside{max-height:none}}
+.walk-mobile-hint{display:none}@media(max-width:720px){.walk-mobile-hint{display:block;padding:0 16px 14px;color:#494960;font-size:13px}}
+
+body{background:radial-gradient(ellipse at 50% 45%,#ddd3f2 0%,#eeeaf7 44%,#f6f5fa 78%);background-attachment:fixed}
+.walk-header{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;background:#fbfaffb0;border-color:#e4deef}
+.walk-header strong i{font-style:normal;color:#6745ca}.walk-header .walk-name{font-weight:750;color:#52436e}.walk-header .walk-badge{justify-self:end;border:1px solid #ded5ed;background:#f4effc;border-radius:18px;padding:4px 9px;white-space:nowrap}
+.walk-stage{width:min(100%,1200px);grid-template-columns:minmax(0,1fr) minmax(0,412px) minmax(0,1fr);gap:clamp(14px,3vw,40px);padding:20px 24px;align-items:center}
+.walk-stage .phone{grid-column:2;position:relative;border:1px solid #c3b6dc;box-shadow:0 26px 65px #3523552a,0 3px 12px #35235516}
+.walk-aside{grid-column:3;justify-self:start;padding:0;max-width:206px}.walk-notes{margin:0;background:#f8f6fcbd;border-color:#ded5ed;border-radius:13px}.walk-notes summary{font-size:11px;padding:9px 12px;min-height:37px}.walk-note{padding:9px 12px 12px}.walk-note h2{font-size:17px;margin:0 0 3px}.walk-note p,.walk-direction{font-size:12px;line-height:1.4}.walk-direction{color:#5a506f}
+@media(max-width:720px){.walk-header{display:flex}.walk-header .walk-name{display:none}.walk-stage{width:100%;max-width:480px;grid-template-columns:minmax(0,1fr);padding:0;gap:8px}.walk-stage .phone{grid-column:1;border:0;box-shadow:none}.walk-aside{grid-column:1;width:100%;max-width:none;padding:0 12px 14px}.walk-notes summary{min-height:44px}}
+.walk-aside{max-width:238px}.walk-note .walk-cue{color:#4b3483;font-weight:700}@media(max-width:720px){.walk-aside{max-width:none}}
+
+.detail-heading h1{margin-bottom:12px}.store-scorecard{border-radius:18px;padding:14px 15px;background:#29204e;color:#fff;margin-bottom:12px}.score-revenue small,.score-metrics small{display:block;color:#e4dbfc;font-size:11px}.score-revenue strong{font-size:34px;letter-spacing:-1.5px;line-height:1.15}.score-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #ffffff35;margin-top:9px;padding-top:8px}.score-metrics strong{font-size:21px}.score-metrics div:last-child strong{color:#d5fa67}.store-module{background:#fff;border:1px solid #dedbed;border-radius:16px;padding:11px;margin:0 0 10px}.change-chip{border-radius:16px;background:#ede8f9;color:#433464;font-size:11px;font-weight:800;padding:4px 7px;white-space:nowrap}.change-chip.improving{background:#e6f1cf;color:#304b17}.change-chip.declining{background:#ffe5e8;color:#873044}.store-insight{font-size:12px;color:#40365a;margin:5px 0 8px}.store-insight small{display:block;color:#5c526d}.chart-switch{display:flex;gap:5px;padding:3px;background:#eeebf6;border-radius:10px}.chart-switch button{flex:1;border:0;background:transparent;border-radius:8px;font-size:11px;font-weight:750;color:#423360;min-height:44px}.chart-switch button[aria-pressed=true]{background:#332453;color:white}.store-legend{display:flex;gap:10px;color:#5c526d;font-size:11px;margin:7px 0 4px}.store-legend span:first-child{color:#5336a1}.store-legend span+span{color:#3c621b}.store-chart-row{display:grid;grid-template-columns:64px minmax(0,1fr) 48px;align-items:center;gap:6px;padding:4px;border-radius:6px;color:#453952;font-size:11px}.store-chart-row.current{background:#f0e9ff}.store-chart-row strong{text-align:right;white-space:nowrap}.store-bar-track{display:grid;gap:2px;background:#ede9f4;border-radius:4px;overflow:hidden}.store-bar-track i{width:var(--bar);height:5px;background:#8765cc;border-radius:4px}.store-bar-track i.purchases{background:#80a847}.team-next{color:#5c526d;font-size:12px;margin:6px 0 8px}.team-module ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0}.team-module li{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.3}.team-module li small,.recording-entry small{display:block;color:#5c526d;font-size:10px}.team-avatar,.recording-symbol{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;color:#45307e;background:#eae2fe;font-size:10px;font-weight:800}.recording-entry{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;font-size:13px}.recording-minutes{white-space:nowrap;font-size:12px;font-weight:800;color:#45307e}
+
+.store-issues h2{font-size:16px}.issue-open-count{font-size:11px;color:#6e3c17;background:#faeedf;padding:3px 7px;border-radius:20px;font-weight:750}.store-open-issue{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;width:100%;border:0;border-radius:9px;background:#faf1e7;color:#302657;padding:8px 9px;text-align:left;font-size:13px}.store-open-issue small,.store-resolved small{display:block;color:#5c526d;font-size:11px}.store-no-issues{margin:6px 0;color:#5c526d;font-size:12px}.store-resolved{margin-top:8px;padding-top:5px;border-top:1px solid #ece7f3;color:#453952;font-size:12px}.store-resolved summary{cursor:pointer;min-height:30px;padding:5px 0;font-weight:750}.store-resolved div{padding:0 0 4px}.store-chart-row{padding-block:3px}.store-module:has(#store-chart) .store-insight small{display:inline;margin-left:5px}
+
+.detail-heading{position:relative;margin-bottom:12px}.detail-heading h1{margin:3px 0 6px}.detail-period{display:inline-flex;background:#ebe4f8;color:#49366c;border-radius:14px;padding:3px 8px;font-size:11px;font-weight:750}.store-scorecard{margin-bottom:9px}.has-open-issues{border-color:#e7d4ba}.issue-open-count.clear{background:#e9f3dc;color:#395529}.chart-current-label{display:block;font-size:9px;color:#55417a}.recordings-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eae4fa;color:#372756;padding:11px 12px;border-radius:13px;margin-bottom:10px}.recordings-summary span{font-size:11px;color:#544768}.recording-list{display:grid;gap:8px}.recording-item{background:#fff;border:1px solid #ddd7e9;border-radius:13px;overflow:hidden}.listen-recording{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:10px;border:0;background:#fff;color:#2e2440;text-align:left;min-height:64px;line-height:1.25;font-size:13px}.listen-recording[aria-expanded=true]{background:#f2ecfb}.recording-topic{display:block;color:#543b82;font-size:10px;margin-bottom:3px}.recording-time{text-align:right;white-space:nowrap}.recording-time b{font-size:12px}.recording-time small{display:block;font-size:10px;color:#5c526d}.recording-excerpt{padding:8px 11px;border-top:1px solid #e9e3f4;font-size:12px;color:#3c324d}.recording-excerpt p+p{margin-top:6px}.recording-excerpt b{display:block;color:#563e82;font-size:10px}.recording-status:empty{display:none}.recording-status{color:#5c526d}.listen-recording:focus-visible{outline-offset:-3px}
+
+.compact-store-heading{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-bottom:8px}.compact-store-heading h1{font-size:32px;margin:0}.store-alerts{margin:0 0 9px}.store-alerts .store-open-issue{margin:0;border-left:3px solid #dda259}.store-alerts .store-open-issue+.store-open-issue{margin-top:5px}.store-module:has(#store-chart) h2{margin-bottom:7px}.chart-summary{display:flex;gap:8px;align-items:baseline;margin:6px 0 3px;color:#352452}.chart-summary strong{font-size:23px;line-height:1}.chart-summary span{font-size:11px;color:#5c526d}.line-chart{display:grid;grid-template-columns:31px minmax(0,1fr);align-items:stretch}.line-chart canvas{display:block;width:100%;height:83px}.line-axis{display:flex;flex-direction:column;justify-content:space-between;padding:1px 0 0;color:#675b79;font-size:9px}.line-weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-left:24px;gap:1px}.line-weeks button{background:transparent;color:#615473;border:0;border-radius:7px;padding:0 2px;min-height:44px;white-space:nowrap;font-size:9px}.line-weeks button[aria-pressed=true]{background:#ede5fa;color:#432b76;font-weight:800}.store-trend-note{display:flex;align-items:center;gap:6px;border-top:1px solid #eee9f5;padding-top:7px;margin-top:4px;font-size:11px;color:#4e4263}.store-history{margin-top:9px;color:#544867;font-size:12px}.store-history summary{cursor:pointer;font-weight:750;min-height:40px;display:list-item;padding-block:11px}.store-history p{margin-bottom:4px}
+
+.shared-period .month-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.shared-period .month-picker button{padding:4px;min-height:44px;font-size:12px}.shared-period{margin-bottom:8px}.issue-board .store-open-issue,.issue-closed{min-height:46px}.issue-closed{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 2px;color:#3c4c36;font-size:12px}.issue-closed small{display:block;color:#565c51;font-size:11px}.issue-open-count{white-space:nowrap}.store-next-step{margin:4px 0;font-weight:750}.line-weeks{grid-template-columns:repeat(var(--points,4),minmax(0,1fr))}
+
+.period-control{display:inline-flex;align-items:center;gap:5px;min-width:0;color:#55456d;font-size:11px;font-weight:750}.period-control select{font:inherit;font-size:12px;color:#3b2861;min-height:44px;max-width:100%;border:1px solid #ddd4ec;background:#f4effb;border-radius:9px;padding:4px 4px 4px 7px}.period-control select:focus-visible{outline:3px solid #6646d5;outline-offset:2px}.compact-store-heading{align-items:center;margin-bottom:10px}.compact-store-heading h1{font-size:clamp(25px,7.5vw,32px)}@media(max-width:360px){.period-control-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+.store-performance{border:1px solid #dedbed;border-radius:17px;background:#fff;padding:8px 9px;margin-bottom:9px}.store-performance-header{margin-bottom:6px}.store-performance-header .period-control select{background:#f6f2fb}.store-performance .store-scorecard{margin-bottom:7px;padding:10px 11px}.store-trend-inner .meta{font-size:10px}.performance-pulse{display:flex;flex-wrap:wrap;gap:5px 12px;margin:4px 0 7px;color:#514362;font-size:11px}.performance-pulse b{color:#412c6d}.performance-pulse b.improving{color:#385621}.performance-pulse b.declining{color:#882c43}.store-performance .recording-entry{margin-top:6px;border-width:1px 0 0;border-radius:0;padding:7px 0 0;min-height:38px}.store-call{border:1px solid #ded4ec;background:#f4edfb;border-radius:10px;color:#493074;font-size:11px;font-weight:800;min-height:44px;padding:0 7px;white-space:nowrap}.store-team{font-size:12px;color:#514362;padding:0 4px}.store-team summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:750}.store-team summary span{float:right;font-weight:500}.store-team p{padding:0 0 5px}.store-performance .line-axis{font-size:8px}
+
+.directory-issue{display:block;margin-top:9px;padding:7px 8px;border-left:3px solid #c6904c;border-radius:6px;background:#fbf2e6;color:#543923}.directory-issue.urgent{border-left-color:#ac5364;background:#fceef0;color:#642d3b}.directory-issue-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;font-size:12px}.directory-issue-heading small{font-size:10px;font-weight:800}.directory-issue-text{display:block;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="walk-header"><strong><i aria-hidden="true">◉</i> Photios AI</strong><span class="walk-name">A week in Mira’s stores</span><span class="walk-badge">Interactive demo</span></header>
+<div class="walk-stage">
+<div class="phone">
+<header class="top"><div class="top-leading"><button id="nav-back" type="button" aria-label="Go back" hidden>←</button><div class="brand"><span>◉</span> photios</div></div><button class="avatar" id="profile" type="button" aria-label="Mira Rao, account" hidden>MR</button></header>
+<main id="screen"></main>
+<footer class="bottom" id="actions"></footer>
+</div>
+<aside class="walk-aside" aria-label="Walkthrough and design notes">
+  <details class="walk-notes" id="walk-notes"><summary>Product thinking</summary>
+    <div class="walk-note" aria-live="polite"><h2 id="walk-title"></h2><p id="walk-reason"></p><p class="walk-cue" id="walk-cue"></p></div>
+  </details>
+  <p class="walk-direction">Sample data · Simulated audio and delivery</p>
+</aside>
+</div>
+<dialog id="evidence" aria-labelledby="quote-title"><div class="section"><h2 id="quote-title"></h2><form method="dialog"><button class="quiet">Done</button></form></div><div class="snippets"></div></dialog>
+<dialog id="account" aria-labelledby="account-name"><form method="dialog"><div class="section"><h2 id="account-name">Mira Rao</h2><button class="quiet" aria-label="Close account">Close</button></div><p class="meta">Area manager · Bengaluru</p></form><button class="quiet signout" type="button">Sign out</button></dialog>
+<script>
+const stores = [
+  { name: 'HSR', total: 30, quotes: [
+    'If you only have large, I’ll leave it today.',
+    'Could you check the back for a medium in this linen shirt?',
+    'The small pulls across my shoulders. Is medium sold out?',
+    'I’d buy two if you had them in medium.',
+    'Do you know when the medium will come back?',
+    'The display says M, but the rack only has small and large.'
+  ] },
+  { name: 'Koramangala', total: 26, quotes: [
+    'Medium fit me last time. Can I get it anywhere nearby?',
+    'Is the medium available in another colour?',
+    'I need a medium before Friday. Could another store hold one?',
+    'I tried the large, but it’s loose. Is there a medium anywhere?',
+    'I came back for the linen shirt in medium. Still out?'
+  ] },
+  { name: 'JP Nagar', total: 20, quotes: [
+    'Could you call me when medium comes back?',
+    'I’m buying it as a gift. Do you have a medium at another branch?',
+    'I found the shirt online, but I wanted to try a medium here.'
+  ] }
+].map(store => ({ ...store, mentions: store.quotes.length }));
+
+const main = document.querySelector('main');
+const actions = document.querySelector('footer');
+const dialog = document.querySelector('#evidence');
+const account = document.querySelector('#account');
+const profile = document.querySelector('#profile');
+const back = document.querySelector('#nav-back');
+profile.onclick = () => account.showModal();
+account.querySelector('.signout').onclick = () => {
+  account.close();
+  monthIndex = 1;
+  storeSort = 'revenue';
+  weekIndex = 3;
+  monthIndex = 1;
+  issueSource = 'conversations';
+  activeIssue = 0;
+  issueDrafts.clear();
+  signIn();
+};
+let activeIssue = 0;
+const issueDrafts = new Map();
+
+function draftFor(issue) {
+  if (!issueDrafts.has(issue)) {
+    issueDrafts.set(issue, { selected: new Set(issue.stores), request: issue.request });
+  }
+  return issueDrafts.get(issue);
+}
+
+const summarize = rows => rows.reduce((a, s) => ({
+  mentions: a.mentions + s.mentions, total: a.total + s.total
+}), { mentions: 0, total: 0 });
+
+function show(content, { action, handler, parent, signedIn = true } = {}) {
+  main.innerHTML = content;
+  back.hidden = !parent;
+  back.onclick = parent ? () => parent() : null;
+  profile.hidden = !signedIn;
+  document.querySelector(".phone").classList.toggle("signed-out", !signedIn);
+  actions.hidden = action === undefined;
+  actions.replaceChildren();
+  actions.classList.remove("report-actions");
+  if (action !== undefined) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'primary';
+    button.textContent = action;
+    button.onclick = handler;
+    actions.append(button);
+  }
+  main.scrollTop = 0;
+  const heading = main.querySelector('h1');
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
+function stockGap() {
+  const issue = weeklyIssues[activeIssue];
+  const { selected } = draftFor(issue);
+  const stores = issue.stores;
+  const { mentions, total } = summarize(stores);
+  show(`<p class="hq-step">01 · Evidence <span>02 · Review</span></p>
+    <h1>${issue.title}</h1>
+    <section class="decision-card"><span class="meta">Decision needed · ${issue.owner}</span><strong>${issue.decision}</strong></section>
+    <section class="hero">
+      <div class="meta">${conversationIssue(issue) ? "Conversation signal" : "Store-raised"} · ${issue.owner}</div>
+      <div class="number">${mentions} <span class="denom">${conversationIssue(issue) ? '/ ' + total : 'store updates'}</span></div>
+      ${conversationIssue(issue) ? '<p class="meta">Mentions by day</p>' + issueTrend(issue) : ''}
+    </section>
+    <div class="section"><h2>Include stores</h2><button class="quiet" id="scope-toggle" type="button"></button></div>
+    <p class="meta" id="scope-count" role="status"></p>
+    ${stores.map((s, i) => `<div class="store">
+      <div class="row-title"><label><input type="checkbox" data-store="${i}" ${selected.has(s) ? 'checked' : ''}>
+      ${s.name}<span class="count">${conversationIssue(issue) ? s.mentions + " / " + s.total : "1 update"}</span></label>
+      <button class="quote" type="button" data-quote="${i}" aria-label="Read evidence from ${s.name}">${conversationIssue(issue) ? "❞" : "▤"} <small>${s.quotes.length}</small></button></div>
+      <div class="track" aria-hidden="true"><span style="width:${100 * s.mentions / s.total}%"></span></div>
+    </div>`).join('')}
+`, { action: '', handler: brief, parent: issues });
+  const local = document.createElement('button');
+  local.className = 'quiet local-action';
+  local.textContent = draftFor(issue).local ? 'Reopen issue' : 'Handle locally';
+  local.onclick = () => {
+    const draft = draftFor(issue);
+    draft.local = !draft.local;
+    issues();
+  };
+  if (!draftFor(issue).report) main.append(local);
+  const updateAction = () => {
+    const scope = summarize([...selected]);
+    main.querySelector("#scope-count").textContent = scope.total ? selected.size + " selected" : "No stores selected";
+    main.querySelector("#scope-toggle").textContent = selected.size === stores.length ? "Clear all" : "Select all";
+    actions.firstElementChild.disabled = !selected.size;
+    actions.firstElementChild.textContent = selected.size ? `Preview HQ brief · ${selected.size} ${selected.size === 1 ? 'store' : 'stores'}` : 'Select a store';
+  };
+  main.querySelector('#scope-toggle').onclick = () => {
+    const check = selected.size !== stores.length;
+    selected.clear();
+    if (check) stores.forEach(store => selected.add(store));
+    main.querySelectorAll('[data-store]').forEach(input => { input.checked = check; });
+    updateAction();
+  };
+  updateAction();
+  main.querySelectorAll('input').forEach(input => {
+    input.onchange = () => {
+      const store = stores[input.dataset.store];
+      if (input.checked) selected.add(store);
+      else selected.delete(store);
+      updateAction();
+    };
+  });
+  main.querySelectorAll('[data-quote]').forEach(button => {
+    button.onclick = () => {
+      const s = stores[button.dataset.quote];
+      dialog.querySelector('h2').textContent = s.name;
+      dialog.querySelector('.snippets').innerHTML = `<p class="meta">${evidenceLabel(issue, s.mentions, s.total)}</p>
+        ${s.quotes.map(quote => `<article class="snippet"><blockquote>“${quote}”</blockquote>
+        ${conversationIssue(issue) ? '<button class="quiet listen" type="button">▷ Listen</button>' : ''}</article>`).join('')}
+        <p class="meta" role="status"></p>`;
+      dialog.querySelectorAll('.listen').forEach(button => {
+        button.onclick = () => {
+          button.textContent = '▷ Audio coming soon';
+          dialog.querySelector('[role="status"]').textContent = 'Audio coming soon.';
+        };
+      });
+      dialog.showModal();
+    };
+  });
+}
+
+function brief() {
+  const issue = weeklyIssues[activeIssue];
+  const draft = draftFor(issue);
+  const rows = issue.stores.filter(s => draft.selected.has(s));
+  const { mentions, total } = summarize(rows);
+  show(`<div class="review-heading"><span class="review-step">02 / 02</span><span>Final review</span><span class="review-demo">Demo</span></div>
+    <h1 class="review-title">Review report</h1>
+    <section class="review-envelope" aria-label="Report recipient and subject">
+      <div class="review-recipient"><span class="review-mark" aria-hidden="true">${issue.icon}</span>
+        <span><small>To HQ</small><strong>${issue.owner}</strong></span></div>
+      <div class="review-subject"><h2>${issue.title}</h2><small>23–29 Nov · Bengaluru</small></div>
+    </section>
+    <section class="review-editor"><div class="section"><label for="hq-request">Your request</label><small>Editable</small></div>
+      <textarea id="hq-request" required maxlength="500" rows="3"></textarea>
+      <div class="review-counter" aria-label="Character count"><span id="request-length"></span> / 500</div>
+    </section>
+    <details class="review-evidence"><summary>
+      <span class="attachment-icon" aria-hidden="true">▤</span>
+      <span><strong>Evidence bundle</strong><small>${rows.length} ${rows.length === 1 ? 'store' : 'stores'} · ${evidenceLabel(issue, mentions, total)}</small></span>
+      <span class="evidence-chevron" aria-hidden="true">⌄</span>
+    </summary>
+      <div class="evidence-items">${rows.map(s => `<article><div class="section"><strong>${s.name}</strong><small>${evidenceLabel(issue, s.mentions, s.total)}</small></div><blockquote>“${s.quotes[0]}”</blockquote></article>`).join('')}</div>
+    </details>`, { action: 'Send demo report', parent: stockGap, handler: () => saveReport('Sent') });
+  const field = main.querySelector('textarea');
+  const counter = main.querySelector('#request-length');
+  field.value = draft.request;
+  counter.textContent = field.value.length;
+  field.oninput = () => {
+    draft.request = field.value;
+    counter.textContent = field.value.length;
+    field.setCustomValidity('');
+  };
+  const saveButton = document.createElement('button');
+  saveButton.className = 'quiet save-draft';
+  saveButton.textContent = 'Save draft';
+  saveButton.onclick = () => saveReport('Draft');
+  actions.prepend(saveButton);
+  actions.classList.add('report-actions');
+
+  function saveReport(status) {
+    if (!field.value.trim()) {
+      field.setCustomValidity('Enter a request for HQ.');
+      field.reportValidity();
+      return;
+    }
+    draft.local = false;
+    draft.report = { status, time: new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date()), request: field.value.trim(), mentions, total, scope: rows, stores: rows.map(s => s.name).join(', ') };
+    if (status === 'Sent') confirmation();
+    else issues('reports');
+  }
+}
+
+function confirmation() {
+  const issue = weeklyIssues[activeIssue];
+  const report = draftFor(issue).report;
+  show(`<p class="meta">${issue.owner} · ${report.time} IST · Demo</p><h1>Report sent</h1>
+    <section class="report-preview"><h2>${issue.title}</h2>
+    <p>${evidenceLabel(issue, report.mentions, report.total)} · ${report.stores}</p><p id="saved-request"></p></section><p class="meta">Over to HQ. Your demo receipt is in Reports.</p>`, {
+    action: 'View HQ reports', handler: () => issues('reports'), parent: () => issues('reports')
+  });
+  main.querySelector('#saved-request').textContent = report.request;
+  const receipt = document.createElement('button');
+  receipt.className = 'quiet';
+  receipt.textContent = 'Copy report';
+  receipt.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(`${issue.title} · ${issue.owner}\n${report.stores} · ${evidenceLabel(issue, report.mentions, report.total)}\n${report.request}`);
+      receipt.textContent = 'Copied';
+    } catch {
+      receipt.textContent = 'Select the request to copy';
+      const range = document.createRange();
+      range.selectNodeContents(main.querySelector('#saved-request'));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+    }
+  };
+  main.append(receipt);
+}
+
+
+const areaStores = [
+  ['HSR', 20, 5, 94], ['Koramangala', 15, 3, 67], ['JP Nagar', 24, 7, 103],
+  ['Indiranagar', 32, 10, 132], ['Jayanagar', 18, 4, 71], ['Malleshwaram', 17, 5, 74],
+  ['Whitefield', 28, 8, 116], ['Hebbal', 16, 4, 61], ['Yelahanka', 14, 3, 53],
+  ['Marathahalli', 22, 6, 89]
+];
+
+function signIn() {
+  show(`<p class="meta">Area manager</p><h1>Welcome back, Mira.</h1><p class="login-intro">Ten stores. One sign-in. Good start.</p>
+    <form id="login"><label>Email<input name="email" type="email" value="mira@photios.demo" required></label>
+    <label>Password<input name="password" type="password" value="AreaDemo1" required></label>
+    <p class="meta">Demo password · AreaDemo1</p><button type="button" class="quiet" id="demo-fill">Refill demo credentials</button><p role="alert" id="login-error"></p></form>`,
+  { action: 'Sign in', handler: () => main.querySelector('form').requestSubmit(), signedIn: false });
+  const login = main.querySelector('form');
+  main.querySelector('#demo-fill').onclick = () => {
+    login.elements.email.value = 'mira@photios.demo';
+    login.elements.password.value = 'AreaDemo1';
+    login.querySelector('#login-error').textContent = '';
+    actions.querySelector('button').focus();
+  };
+  login.onsubmit = event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    if (data.get('email') === 'mira@photios.demo' && data.get('password') === 'AreaDemo1') home();
+    else main.querySelector('#login-error').textContent = 'That combo didn’t land. Refill the demo credentials and try again.';
+  };
+}
+
+const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const basketValues = [2150, 1890, 2420, 2780, 1650, 2320, 2610, 1940, 1780, 2250];
+const todayVisits = [2, 4, 3, 7, 8, 6, 9];
+const yesterday = { revenue: 18640, visits: 51, purchases: 9 };
+const todaySales = [1850, 2290, 1790, 2480, 2100, 2790];
+const demoStarted = Date.now();
+
+function updateLiveTracker() {
+  const card = main.querySelector('#today');
+  if (!card) return;
+  const added = Math.max(0, Math.floor((Date.now() - demoStarted) / 60000));
+  if (card.dataset.minute === String(added)) return;
+  card.dataset.minute = added;
+  const buckets = [...todayVisits];
+  buckets[6] += Math.min(added, 60);
+  for (let minute = 60; minute < added; minute += 60) buckets.push(Math.min(60, added - minute));
+  const visible = buckets.slice(-7);
+  const max = Math.max(...visible);
+  const visits = buckets.reduce((sum, count) => sum + count);
+  card.querySelector('#today-visits').textContent = visits;
+  const gap = yesterday.visits - visits;
+  card.querySelector('#visit-gap').textContent = gap > 0 ? gap + ' to match yesterday' : gap === 0 ? 'Yesterday, matched.' : 'Past yesterday’s finish.';
+
+  const chart = card.querySelector('.live-bars');
+  const hours = visible.map((_, i) => String((10 + buckets.length - visible.length + i) % 24).padStart(2, '0') + ':00');
+  card.querySelector('#pace').textContent = hours.at(-1) + ' IST · Current hour';
+  chart.setAttribute('aria-label', visible.map((count, i) => hours[i] + ': ' + count + ' visits').join(', '));
+  chart.querySelectorAll('i').forEach((bar, i) => {
+    bar.style.height = (visible[i] / max * 100) + '%';
+    bar.title = hours[i] + ' · ' + visible[i] + ' visits';
+  });
+  card.querySelector('.hour-labels').innerHTML = hours.map((hour, i) => `<span>${i % 2 === 0 ? hour.slice(0, 2) : ''}</span>`).join('');
+
+}
+
+setInterval(updateLiveTracker, 1000);
+
+function home() {
+  const upcoming = [
+    ['⌖', 'Store visits', 'Still finding our way.'],
+    ['☷', 'Team huddles', 'Still huddling.'],
+    ['↗', 'Coaching follow-up', 'Taking its own advice.'],
+    ['◫', 'Area review', 'Still under review.']
+  ];
+  show(`<p class="meta">Bengaluru · 23–29 Nov</p><h1>Hi, Mira.</h1>
+    <section class="today-card" id="today" aria-label="Today's demo performance across ten stores">
+      <div class="section"><h2>Today across 10 stores</h2><span class="live-label"><i></i> Live demo</span></div>
+      <div class="today-grid"><div><strong>${money.format(todaySales.reduce((sum, sale) => sum + sale, 0))}</strong><small>Revenue</small><p><b id="today-visits"></b> visits · ${todaySales.length} purchases</p><p class="pace-note" id="visit-gap"></p></div>
+      <div><div class="live-bars" aria-label="Visit trend" role="img">${todayVisits.map(() => '<i></i>').join('')}</div><div class="hour-labels" aria-hidden="true"></div><small class="trend-label">Visits by hour</small><small class="trend-label" id="pace"></small></div></div>
+      <div class="yesterday"><strong>Yesterday · Close</strong><span>${money.format(yesterday.revenue)}</span><span>${yesterday.visits} visits</span><span>${yesterday.purchases} purchases</span></div>
+    </section>
+    <button class="pulse" id="stores" type="button" aria-label="This week across 10 stores. View store breakdown">
+      <span class="pulse-heading"><span class="pulse-label">This week across 10 stores</span></span>
+      <strong class="weekly-revenue">${money.format(areaStores.reduce((sum, store, index) => sum + store[2] * basketValues[index], 0))}</strong><small class="weekly-label">Revenue</small>
+      <span class="pulse-numbers"><span><strong>206</strong><small>Visits</small></span><span><strong>55</strong><small>Purchases</small></span><span><strong>27%</strong><small>Conversion</small></span></span>
+      <span class="pulse-art" aria-hidden="true"></span>
+    </button>
+    <button class="hq-tile hq-home" id="hq" type="button"><span class="tile-icon" aria-hidden="true">⚑</span><span><strong>Report to HQ</strong><small>Give the right team a nudge</small></span><b>${weeklyIssues.filter(issue => { const draft = issueDrafts.get(issue); return !draft?.local && draft?.report?.status !== "Sent"; }).length} open</b></button>
+
+    <h2>Still in the oven</h2><div class="tiles">${upcoming.map(([icon, title, copy]) => `
+      <button class="tile upcoming" disabled><span aria-hidden="true">${icon}</span><strong>${title}</strong><small>${copy}</small></button>`).join('')}</div>`);
+  updateLiveTracker();
+  main.querySelector('#hq').onclick = () => issues();
+  main.querySelector('#stores').onclick = () => storeOverview();
+}
+
+const weeklyIssues = [
+  { title: 'Medium linen shirts are sold out', decision: 'Send more medium shirts to these stores', source: 'conversations', daily: [1, 2, 1, 3, 2, 3, 2], owner: 'Merchandising', stores, request: 'Check which stores have medium linen shirts and send extras to the stores that ran out.', icon: '▦' },
+  { title: 'Shoppers can’t tell what’s on offer', decision: 'Tell stores which colours are on offer', source: 'conversations', daily: [0, 1, 1, 1, 2, 2, 2], owner: 'Marketing', request: 'Tell stores which colours are on offer and send them a clearer sign.', icon: '◇', stores: [
+    { name: 'Hebbal', mentions: 5, total: 30, quotes: ['The sign says two for one. Does this colour count?'] },
+    { name: 'Whitefield', mentions: 4, total: 28, quotes: ['Is this offer on all shirts, or just the ones by the door?'] }
+  ] },
+  { title: 'Long checkout queues', urgent: true, decision: 'Help stores open a second checkout', source: 'stores', owner: 'Retail operations', request: 'Help these stores open a second checkout when it gets busy.', icon: '◷', stores: [
+    { name: 'JP Nagar', mentions: 1, total: 1, quotes: ['Farah · Sat: One checkout stopped working at 5 p.m. Can we get help with the evening queue?'] },
+    { name: 'Indiranagar', mentions: 1, total: 1, quotes: ['Rohan · Sun: The checkout queue got long during the sale. We need a second checkout from 4 p.m.'] }
+  ] },
+  { title: 'HSR is waiting for more stock', decision: 'Tell HSR when the stock will arrive', source: 'stores', owner: 'Merchandising', request: 'Tell HSR when the stock will be sent and when it should arrive.', icon: '⇄', stores: [
+    { name: 'HSR', mentions: 1, total: 1, quotes: ['Ananya · Fri: Stock delivery TR-104 hasn’t been sent yet. When will it reach HSR?'] }
+  ] }
+];
+
+let issueSource = 'conversations';
+const conversationIssue = issue => issue.source === 'conversations';
+const evidenceLabel = (issue, mentions, total) => conversationIssue(issue)
+  ? `${mentions} / ${total} recordings` : `${mentions} store ${mentions === 1 ? 'update' : 'updates'}`;
+
+function issueTrend(issue, compact = false) {
+  if (!conversationIssue(issue)) return '';
+  const max = Math.max(...issue.daily);
+  return `<div class="issue-trend ${compact ? 'mini-trend' : ''}" role="img" aria-label="Mentions Monday to Sunday: ${issue.daily.join(', ')}">
+    ${issue.daily.map((count, i) => `<span><i style="--bar:${count / max * 100}%"></i>${compact ? '' : `<small>${'MTWTFSS'[i]}</small>`}</span>`).join('')}
+  </div>`;
+}
+
+function issues(tab = 'issues') {
+  const reports = weeklyIssues.filter(issue => issueDrafts.get(issue)?.report);
+  const shown = weeklyIssues.filter(issue => issue.source === issueSource);
+  show(`<p class="meta">Bengaluru · 23–29 Nov</p><h1>Report to HQ</h1>
+    <div class="hq-tabs" role="group" aria-label="HQ view">
+      <button data-tab="issues" aria-pressed="${tab === 'issues'}">Issues <b>${weeklyIssues.length}</b></button>
+      <button data-tab="reports" aria-pressed="${tab === 'reports'}">Reports <b>${reports.length}</b></button>
+    </div>
+    ${tab === 'issues' ? `<div class="source-switch" role="group" aria-label="Issue source">
+      <button data-source="conversations" aria-pressed="${issueSource === 'conversations'}">◉ Conversations · ${weeklyIssues.filter(conversationIssue).length}</button>
+      <button data-source="stores" aria-pressed="${issueSource === 'stores'}">▦ Store-raised · ${weeklyIssues.filter(issue => !conversationIssue(issue)).length}</button>
+    </div>` : ''}
+    ${tab === 'reports' && !reports.length ? '<p class="panel">Quiet inbox. Drafts and sent reports will land here.</p>' : ''}
+    ${(tab === 'issues' ? shown : reports).map(issue => {
+      const { mentions, total } = summarize(issue.stores);
+      const report = issueDrafts.get(issue)?.report;
+      return `<button class="hq-inbox-card" data-issue="${weeklyIssues.indexOf(issue)}">
+        <span class="issue-icon" aria-hidden="true">${issue.icon}</span>
+        <span class="hq-item-title"><strong>${issue.title}</strong><small>${issue.decision}</small></span>
+        ${report || issueDrafts.get(issue)?.local ? `<span class="report-status">${report?.status || 'Local'}</span>` : ''}
+        <span class="hq-item-data"><b>${evidenceLabel(issue, report?.mentions && tab === 'reports' ? report.mentions : mentions, tab === 'reports' ? report.total : total)}</b>
+          ${tab === 'issues' ? issueTrend(issue, true) : ''}
+          <span>${tab === 'reports' ? report.stores : issue.owner + ' · ' + issue.stores.length + ' stores'}</span></span>
+      </button>`;
+    }).join('')}`, { parent: home });
+  main.querySelectorAll('[data-source]').forEach(button => {
+    button.onclick = () => {
+      issueSource = button.dataset.source;
+      issues();
+      main.querySelector('[data-source][aria-pressed="true"]').focus();
+    };
+  });
+  main.querySelectorAll('[data-tab]').forEach(button => {
+    button.onclick = () => {
+      issues(button.dataset.tab);
+      main.querySelector('[data-tab][aria-pressed="true"]').focus();
+    };
+  });
+  main.querySelectorAll('[data-issue]').forEach(button => {
+    button.onclick = () => {
+      activeIssue = Number(button.dataset.issue);
+      const report = issueDrafts.get(weeklyIssues[activeIssue])?.report;
+      if (report?.status === 'Sent') confirmation();
+      else if (tab === 'reports') {
+        const draft = draftFor(weeklyIssues[activeIssue]);
+        draft.selected = new Set(report.scope);
+        draft.request = report.request;
+        brief();
+      }
+      else stockGap();
+    };
+  });
+}
+
+const months = [
+  { name: 'October', weeks: ['4–10 Oct', '11–17 Oct', '18–24 Oct', '25–31 Oct'] },
+  { name: 'November', weeks: ['2–8 Nov', '9–15 Nov', '16–22 Nov', '23–29 Nov'] }
+];
+let monthIndex = 1;
+let weekIndex = 3;
+let storeSort = "revenue";
+
+function weeklyNumbers(index, week, month = monthIndex) {
+  const [, baselineVisits, baselineBought, baselineMinutes] = areaStores[index];
+  const visitOffset = (month === 0 ? [-5, -1, 2, 4] : [-4, 2, -2, 0])[week];
+  const patterns = [[-2, -1, 0, 1], [1, 0, 0, -1], [0, 0, 1, 1]];
+  const purchaseOffset = patterns[index % patterns.length][week] - (month === 1 ? patterns[index % patterns.length][3] : 0);
+  const visits = baselineVisits + visitOffset;
+  const bought = baselineBought + purchaseOffset;
+  return { visits, bought, revenue: bought * basketValues[index], minutes: baselineMinutes + visitOffset * 3 };
+}
+
+function sumStorePeriods(values) {
+  return values.reduce((sum, row) => ({
+    visits: sum.visits + row.visits, bought: sum.bought + row.bought,
+    revenue: sum.revenue + row.revenue, minutes: sum.minutes + row.minutes
+  }), { visits: 0, bought: 0, revenue: 0, minutes: 0 });
+}
+
+function monthlyNumbers(index, month) {
+  return sumStorePeriods(months[month].weeks.map((_, week) => weeklyNumbers(index, week, month)));
+}
+
+function numbers(index) {
+  if (monthIndex === -1) return sumStorePeriods(months.map((_, month) => monthlyNumbers(index, month)));
+  return weekIndex < 0 ? monthlyNumbers(index, monthIndex) : weeklyNumbers(index, weekIndex);
+}
+
+function periodLabel() {
+  if (monthIndex === -1) return 'Oct–Nov · 8 demo weeks';
+  const month = months[monthIndex];
+  return weekIndex < 0 ? month.name + ' · 4 demo weeks' : month.weeks[weekIndex];
+}
+
+function periodPicker() {
+  const current = monthIndex + ':' + weekIndex;
+  const option = (month, week, label) => {
+    const value = month + ':' + week;
+    return `<option value="${value}" ${value === current ? 'selected' : ''}>${label}</option>`;
+  };
+  return `<label class="period-control">
+    <span class="period-control-label">Period</span>
+    <select aria-label="Reporting period" id="reporting-period">
+      ${option(-1, -1, 'October–November')}
+      ${months.map((month, i) => `<optgroup label="${month.name}">
+        ${option(i, -1, 'All ' + month.name)}
+        ${month.weeks.map((week, j) => option(i, j, week)).join('')}
+      </optgroup>`).join('')}
+    </select>
+  </label>`;
+}
+
+function wirePeriods(refresh) {
+  main.querySelector('#reporting-period').onchange = event => {
+    [monthIndex, weekIndex] = event.target.value.split(':').map(Number);
+    refresh();
+    main.querySelector('#reporting-period').focus({ preventScroll: true });
+  };
+}
+
+function openStoreIssues(name) {
+  return weeklyIssues.filter(issue => issue.source === 'stores' &&
+    issue.stores.some(store => store.name === name));
+}
+
+function storeIssueStatus(issue) {
+  const draft = issueDrafts.get(issue);
+  return draft?.report?.status === 'Sent' ? 'With HQ' : draft?.local ? 'Local follow-up' : 'Open';
+}
+
+function storeOverview() {
+  const rows = areaStores.map(([name], index) => ({ name, index, ...numbers(index) }));
+  const total = rows.reduce((sum, row) => sum + row.revenue, 0);
+  rows.sort((a, b) => storeSort === 'revenue' ? b.revenue - a.revenue : a.bought / a.visits - b.bought / b.visits);
+  show(`<p class="meta">Bengaluru · 10 stores</p><div class="detail-heading compact-store-heading"><h1>Stores</h1>${periodPicker()}</div>
+    <div class="directory-toolbar"><div><small>Area revenue</small><strong>${money.format(total)}</strong></div>
+      <label><span>Sort</span><select id="store-sort"><option value="revenue" ${storeSort === 'revenue' ? 'selected' : ''}>Top revenue</option><option value="conversion" ${storeSort === 'conversion' ? 'selected' : ''}>Lowest conversion</option></select></label></div>
+    <p class="meta result-count">${rows.length} stores</p><div class="store-list">${rows.map(({ name, index, visits, bought, revenue }) => {
+      const issues = openStoreIssues(name);
+      return `<button class="store-card" data-store-detail="${index}"><span class="group-top"><strong>${name}</strong><strong class="store-revenue">${money.format(revenue)}</strong></span>
+        <span class="directory-metrics"><span><b>${visits}</b> visits</span><span><b>${bought}</b> purchases</span><span>${Math.round(bought / visits * 100)}%</span></span>
+        ${issues.map(issue => `<span class="directory-issue ${issue.urgent ? 'urgent' : ''}">
+          <span class="directory-issue-heading"><strong>${issue.title}</strong><small>${issue.urgent ? 'Urgent · ' : ''}${storeIssueStatus(issue)}</small></span>
+          <span class="directory-issue-text">${issue.stores.find(store => store.name === name).quotes[0]}</span>
+        </span>`).join('')}</button>`;
+    }).join('')}</div>`, { parent: home });
+  main.querySelector('#store-sort').onchange = event => {
+    storeSort = event.target.value;
+    storeOverview();
+    main.querySelector('#store-sort').focus();
+  };
+  wirePeriods(storeOverview);
+  main.querySelectorAll('[data-store-detail]').forEach(button => {
+    button.onclick = () => {
+      const scroll = main.scrollTop;
+      showStore(Number(button.dataset.storeDetail), () => { storeOverview(); main.scrollTop = scroll; });
+    };
+  });
+}
+
+const resolvedStoreIssues = {
+  HSR: ['Missing price tags', 'Shelf labels replaced'],
+  Koramangala: ['Fitting room queue', 'Second room reopened'],
+  'JP Nagar': ['Exchange policy signage', 'Updated at both tills'],
+  Indiranagar: ['Financing questions', 'Payment guide added at checkout'],
+  Jayanagar: ['Recording coverage', 'Second pin back in use'],
+  Malleshwaram: ['Price objections', 'Team huddle completed'],
+  Whitefield: ['Weekend display', 'Offer labels corrected'],
+  Hebbal: ['Outdated signage', 'Old signs removed'],
+  Yelahanka: ['Saturday coverage', 'Extra shift confirmed'],
+  Marathahalli: ['Size transfer', 'Stock delivered']
+};
+
+const storeContacts = [
+  ['Ananya Rao', 3, 1], ['Dev Shah', 4, 1], ['Farah Khan', 4, 2], ['Rohan Mehta', 5, 2],
+  ['Meera Nair', 3, 1], ['Ishaan Rao', 3, 1], ['Kavya Shah', 5, 2], ['Arjun Nair', 4, 1],
+  ['Neha Das', 3, 1], ['Vikram Sen', 4, 2]
+];
+
+function showStore(index, parent, chartMode = 'visits', chartWeek = monthIndex < 0 ? 1 : weekIndex < 0 ? 3 : weekIndex, performanceOnly = false) {
+  const { visits, bought, minutes, revenue } = numbers(index);
+  const name = areaStores[index][0];
+  const resolved = resolvedStoreIssues[name];
+  const [manager, associates, operations] = storeContacts[index];
+  const openIssues = openStoreIssues(name);
+  const urgent = openIssues.length > 0;
+  const month = months[monthIndex];
+  const series = month ? month.weeks.map((week, i) => ({ week, ...weeklyNumbers(index, i) }))
+    : months.map((entry, i) => ({ week: entry.name, ...monthlyNumbers(index, i) }));
+  const rate = row => Math.round(row.bought / row.visits * 100);
+  const first = rate(series[0]);
+  const last = rate(series.at(-1));
+  const delta = last - first;
+  const direction = delta > 1 ? 'improving' : delta < -1 ? 'declining' : 'steady';
+  const visitChange = Math.round((series.at(-1).visits - series[0].visits) / series[0].visits * 100);
+  const signed = value => (value > 0 ? '+' : '') + value;
+  const performance = `<section class="store-performance" aria-label="Performance for selected period">
+    <div class="section store-performance-header"><h2>Performance</h2>${periodPicker()}</div>
+    <div class="store-scorecard">
+      <div class="score-revenue"><small>Revenue</small><strong>${money.format(revenue)}</strong></div>
+      <div class="score-metrics"><div><strong>${visits}</strong><small>Visits</small></div>
+        <div><strong>${bought}</strong><small>Purchases</small></div>
+        <div><strong>${Math.round(bought / visits * 100)}%</strong><small>Conversion</small></div></div>
+    </div>
+    <div class="store-trend-inner">
+      <p class="meta">${month ? 'First to last week of ' + month.name : 'October to November'}</p>
+      <div class="performance-pulse">
+        <span>Visits <b>${signed(visitChange)}%</b></span>
+        <span>Conversion <b class="${direction}">${signed(delta)} pp</b></span>
+      </div>
+      <div class="chart-switch" role="group" aria-label="Trend metric">
+        <button data-chart="visits" type="button">Visits</button><button data-chart="purchases" type="button">Purchases</button><button data-chart="conversion" type="button">Conversion</button><button data-chart="revenue" type="button">Revenue</button>
+      </div>
+      <div id="store-chart"></div>
+    </div>
+    <button class="store-card recording-entry" id="recordings" type="button">
+      <span class="recording-symbol" aria-hidden="true">≋</span><span><strong>Customer recordings</strong></span><span class="recording-minutes">${minutes} min <span aria-hidden="true">›</span></span>
+    </button>
+  </section>`;
+
+  if (performanceOnly) main.querySelector('.store-performance').outerHTML = performance;
+  else show(`<div class="detail-heading compact-store-heading"><h1>${name}</h1><button class="store-call" id="store-contact" type="button">Call manager</button></div>
+    ${performance}
+    <section class="store-module issue-board">
+      <div class="section"><h2>Store issues</h2><span class="issue-open-count ${urgent ? '' : 'clear'}">${openIssues.length} open</span></div>
+      ${openIssues.map(issue => `<button class="store-open-issue" type="button" data-store-issue="${weeklyIssues.indexOf(issue)}">
+        <span><strong>${issue.title}</strong><small>${issue.decision}</small></span><span class="issue-open-count">${storeIssueStatus(issue)} ›</span>
+      </button>`).join('')}
+      <div class="issue-closed"><span aria-hidden="true">✓</span><span><strong>${resolved[0]}</strong><small>${resolved[1]}</small></span><span class="issue-open-count clear">Resolved</span></div>
+    </section>
+    <details class="store-team"><summary>Team at a glance <span>${1 + associates + operations} people</span></summary>
+      <p><strong>${manager}</strong> · Store manager</p><p>${associates} sales · ${operations} operations</p>
+    </details>`, { parent });
+  main.querySelector('#store-contact').onclick = () => {
+    const popup = document.querySelector('#evidence');
+    popup.querySelector('h2').textContent = 'Call ' + manager;
+    const context = document.createElement('p');
+    context.textContent = name + ' · Store manager';
+    const call = document.createElement('button');
+    call.type = 'button';
+    call.className = 'quiet';
+    call.textContent = 'Simulate call';
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    call.onclick = () => { status.textContent = 'Demo call only. No call was placed.'; };
+    popup.querySelector('.snippets').replaceChildren(context, call, status);
+    popup.showModal();
+  };
+
+  function drawChart() {
+    const conversion = chartMode === 'conversion';
+    const label = { visits: 'Visits', purchases: 'Purchases', conversion: 'Conversion', revenue: 'Revenue' }[chartMode];
+    const values = series.map(row => conversion ? rate(row) : chartMode === 'purchases' ? row.bought : row[chartMode]);
+    const max = conversion ? 100 : Math.ceil(Math.max(...values) / 4) * 4;
+    const display = value => chartMode === 'revenue' ? money.format(value) : value + (conversion ? '%' : '');
+    const axis = value => chartMode === 'revenue' && value >= 1000 ? '₹' + Math.round(value / 1000) + 'k' : display(value);
+    main.querySelectorAll('[data-chart]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.chart === chartMode)));
+    const plot = main.querySelector('#store-chart');
+    plot.innerHTML = `<div class="chart-summary"><strong>${display(values[chartWeek])}</strong><span>${label} · ${series[chartWeek].week}</span></div>
+      <div class="line-chart"><div class="line-axis" aria-hidden="true"><span>${axis(max)}</span><span>${axis(max / 2)}</span><span>${axis(0)}</span></div>
+      <canvas width="640" height="192" role="img" aria-label="${label} by ${month ? "week" : "month"}: ${series.map((row, i) => row.week + ', ' + display(values[i])).join('; ')}"></canvas></div>
+      <div class="line-weeks" style="--points:${series.length}" role="group" aria-label="Inspect chart period">${series.map((row, i) => `<button type="button" data-chart-week="${i}" aria-pressed="${i === chartWeek}" aria-label="${row.week}, ${display(values[i])} ${label.toLowerCase()}">${row.week}</button>`).join('')}</div>`;
+    const canvas = plot.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    const left = 18, right = 622, top = 15, bottom = 176;
+    const points = values.map((value, i) => [left + (right - left) * i / (values.length - 1), bottom - (bottom - top) * value / max]);
+    ctx.strokeStyle = '#e6e0ef';
+    ctx.lineWidth = 2;
+    [top, (top + bottom) / 2, bottom].forEach(y => {
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+    });
+    const [focusX] = points[chartWeek];
+    ctx.strokeStyle = '#c1addd';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(focusX, top); ctx.lineTo(focusX, bottom); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.strokeStyle = '#6441ae';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    points.forEach(([x, y], i) => {
+      ctx.beginPath(); ctx.arc(x, y, i === chartWeek ? 9 : 5, 0, 2 * Math.PI);
+      ctx.fillStyle = i === chartWeek ? '#6441ae' : '#fff';
+      ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+    });
+    plot.querySelectorAll('[data-chart-week]').forEach(button => {
+      button.onclick = () => {
+        chartWeek = Number(button.dataset.chartWeek);
+        drawChart();
+        plot.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+      };
+    });
+  }
+
+  wirePeriods(() => showStore(index, parent, chartMode, undefined, true));
+  drawChart();
+  main.querySelectorAll('[data-chart]').forEach(button => {
+    button.onclick = () => { chartMode = button.dataset.chart; drawChart(); };
+  });
+  main.querySelectorAll('[data-store-issue]').forEach(button => {
+    button.onclick = () => {
+      const issue = weeklyIssues[Number(button.dataset.storeIssue)];
+      const update = issue.stores.find(store => store.name === name);
+      const popup = document.querySelector('#evidence');
+      popup.querySelector('h2').textContent = issue.title;
+      const note = document.createElement('blockquote');
+      note.textContent = update.quotes[0];
+      const next = document.createElement('p');
+      next.className = 'store-next-step';
+      next.textContent = 'Next step · ' + issue.decision;
+      const owner = document.createElement('p');
+      owner.className = 'meta';
+      owner.textContent = 'HQ owner · ' + issue.owner;
+      popup.querySelector('.snippets').replaceChildren(note, next, owner);
+      popup.showModal();
+    };
+  });
+  main.querySelector('#recordings').onclick = () => {
+    const scroll = main.scrollTop;
+    showRecordings(index, () => {
+      showStore(index, parent, chartMode, chartWeek);
+      main.scrollTop = scroll;
+      main.querySelector('#recordings').focus({ preventScroll: true });
+    });
+  };
+}
+
+const recordingSamples = [
+  { topic: 'Stock', title: 'Asked for a medium', length: '02:18', day: 'Mon', quote: 'Could you check if this comes in medium?', reply: 'I’ll check our stock and see if another branch has it.' },
+  { topic: 'Product', title: 'Compared linen and cotton', length: '04:35', day: 'Thu', quote: 'Which fabric is lighter for summer?', reply: 'The linen is lighter. Would you like to try both?' },
+  { topic: 'Policy', title: 'Asked about exchanges', length: '01:42', day: 'Sat', quote: 'Can I exchange this at another branch?', reply: 'Yes. Bring the receipt and keep the tags on.' }
+];
+
+function showRecordings(index, returnToStore) {
+  const minutes = numbers(index).minutes;
+  show(`<p class="meta">${areaStores[index][0]} · ${periodLabel()}</p><h1>Recordings</h1>
+    <div class="recordings-summary"><strong>${minutes} min captured</strong><span>3 demo excerpts</span></div>
+    <div class="recording-list">${recordingSamples.map((sample, i) => `<article class="recording-item">
+      <button class="listen-recording" type="button" aria-expanded="false" aria-controls="excerpt-${i}">
+        <span class="recording-symbol" aria-hidden="true">≋</span>
+        <span><span class="recording-topic">${sample.topic}</span><strong>${sample.title}</strong></span>
+        <span class="recording-time"><b>${sample.length}</b><small>${sample.day} <span aria-hidden="true">⌄</span></small></span>
+      </button>
+      <section class="recording-excerpt" id="excerpt-${i}" hidden aria-label="Conversation excerpt">
+        <p><b>Customer</b> “${sample.quote}”</p><p><b>Associate</b> “${sample.reply}”</p>
+        <button class="quiet playback" type="button">▷ Listen</button><p class="recording-status" role="status"></p>
+      </section>
+    </article>`).join('')}</div>`, { parent: returnToStore });
+
+  const buttons = [...main.querySelectorAll('.listen-recording')];
+  buttons.forEach(button => {
+    button.onclick = () => {
+      const wasOpen = button.getAttribute('aria-expanded') === 'true';
+      buttons.forEach(other => {
+        const open = other === button && !wasOpen;
+        other.setAttribute('aria-expanded', String(open));
+        other.nextElementSibling.hidden = !open;
+      });
+    };
+  });
+  main.querySelectorAll('.playback').forEach(button => {
+    button.onclick = () => { button.nextElementSibling.textContent = 'Audio’s still warming up. The excerpt is ready.'; };
+  });
+}
+
+signIn();
+
+
+const walkthroughNotes = {
+  login: ['Sign in', 'Getting into the workspace should take seconds, especially before the first store call.', 'Use the prefilled demo account.'],
+  home: ['Area at a glance', 'Mira needs to know how ten stores are doing before she decides where to spend her time.', 'Compare today with yesterday’s close.'],
+  stores: ['Compare stores', 'A shared reporting period makes it easier to spot which stores need a closer look.', 'Tap Period to choose a month or week.'],
+  store: ['Store performance', 'The period applies to performance. Open issues stay in view until the store resolves them.', 'Check visits, conversion, and open issues.'],
+  recordings: ['Recordings', 'Numbers flag a change. Customer conversations help Mira investigate what might be behind it.', 'Open a customer excerpt.'],
+  issues: ['HQ issues', 'Mira needs to spot recurring customer friction and see which blockers store leads are asking her to resolve.', 'Switch between Conversations and Store-raised.'],
+  reports: ['HQ reports', 'When HQ asks for an update, Mira needs to know what she sent and what still needs her attention.', 'Open a draft or a sent report.'],
+  evidence: ['Evidence', 'A request is easier for HQ to act on when it names the affected stores and shows how widespread the issue is.', 'Choose which stores to include.'],
+  excerpts: ['Source details', 'Before escalating, Mira needs to check whether the original words support the summary.', 'Read the customer quote or store update.'],
+  review: ['Review report', 'HQ should be able to see the decision Mira needs and the evidence behind it in one pass.', 'Check the request before sending.'],
+  sent: ['Report sent', 'A receipt gives Mira something concrete to refer to when she follows up.', 'Find the receipt in Reports.'],
+  account: ['Account', 'Account controls should be easy to find without taking space from Mira’s daily tasks.', 'Manage the demo session.']
+};
+
+function updateWalkthrough() {
+  const screen = document.querySelector('#screen');
+  const heading = screen.querySelector('h1')?.textContent;
+  const key = document.querySelector('#account').open ? 'account'
+    : document.querySelector('#evidence').open ? 'excerpts'
+    : screen.querySelector('#login') ? 'login'
+    : screen.querySelector('#today') ? 'home'
+    : screen.querySelector('.store-list') ? 'stores'
+    : screen.querySelector('#recordings') ? 'store'
+    : heading === 'Recordings' ? 'recordings'
+    : screen.querySelector('[data-tab="reports"][aria-pressed="true"]') ? 'reports'
+    : screen.querySelector('.hq-tabs') ? 'issues'
+    : screen.querySelector('#hq-request') ? 'review'
+    : heading === 'Report sent' ? 'sent' : 'evidence';
+  const [title, reason, cue] = walkthroughNotes[key];
+  document.querySelector('#walk-title').textContent = title;
+  document.querySelector('#walk-reason').textContent = reason;
+  document.querySelector('#walk-cue').textContent = cue;
+}
+
+const notesWidth = matchMedia('(min-width: 721px)');
+const matchNotes = () => { document.querySelector('#walk-notes').open = notesWidth.matches; };
+notesWidth.addEventListener('change', matchNotes);
+matchNotes();
+const notesObserver = new MutationObserver(updateWalkthrough);
+notesObserver.observe(document.querySelector('#screen'), { childList: true });
+for (const popup of document.querySelectorAll('dialog')) notesObserver.observe(popup, { attributes: true, attributeFilter: ['open'] });
+updateWalkthrough();
+</script>
+</body>
+</html>
