@@ -84,6 +84,21 @@ body{background:radial-gradient(ellipse at 50% 45%,#ddd3f2 0%,#eeeaf7 44%,#f6f5f
 
 .directory-issue{display:block;margin-top:9px;padding:7px 8px;border-left:3px solid #c6904c;border-radius:6px;background:#fbf2e6;color:#543923}.directory-issue.urgent{border-left-color:#ac5364;background:#fceef0;color:#642d3b}.directory-issue-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;font-size:12px}.directory-issue-heading small{font-size:10px;font-weight:800}.directory-issue-text{display:block;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
 #screen h1[tabindex="-1"]:focus{outline:none}
+
+/* Photios-inspired accents, applied to the existing prototype surfaces. */
+:root{--photios-blue:#0052d4;--photios-ice:#edf5ff;--photios-navy:#11233d}
+body{background:radial-gradient(ellipse at 50% 42%,#dceaff 0%,#f1f6ff 52%,#f8faff 83%);background-attachment:fixed;font-family:Inter,system-ui,sans-serif}
+.walk-header{background:#f9fbff;border-color:#dce7f7;color:var(--photios-navy)}
+.walk-header strong i,.walk-header .walk-name,.brand span{color:var(--photios-blue)}
+.walk-header .walk-badge,.walk-notes{background:#f5f9ff;border-color:#dce7f7}
+.walk-stage .phone{border-color:#c4d8f2;box-shadow:0 26px 65px #183d7023,0 3px 12px #183d7013}
+.pulse,.store-scorecard,.review-envelope{background:linear-gradient(135deg,var(--photios-navy),#154382)}
+.pulse-numbers > :last-child strong,.pulse-arrow,.score-metrics div:last-child strong{color:#b5d7ff}
+.primary,.signed-out .primary{background:var(--photios-blue);border-color:var(--photios-blue);color:white}
+.signed-out main{background:radial-gradient(ellipse at 95% 3%,#dcecff,transparent 48%)}
+.hq-home,.avatar,.chart-switch button[aria-pressed=true],.hq-tabs button[aria-pressed=true]{background:var(--photios-ice);color:#16437e;border-color:#d5e5fb}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.period-control select:focus-visible{outline-color:var(--photios-blue)}
+@media(max-width:720px){.walk-stage .phone{border:0;box-shadow:none}}
 </style>
 </head>
 <body>
