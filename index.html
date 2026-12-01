@@ -99,6 +99,16 @@ body{background:radial-gradient(ellipse at 50% 42%,#dceaff 0%,#f1f6ff 52%,#f8faf
 .hq-home,.avatar,.chart-switch button[aria-pressed=true],.hq-tabs button[aria-pressed=true]{background:var(--photios-ice);color:#16437e;border-color:#d5e5fb}
 button:focus-visible,input:focus-visible,textarea:focus-visible,.period-control select:focus-visible{outline-color:var(--photios-blue)}
 @media(max-width:720px){.walk-stage .phone{border:0;box-shadow:none}}
+
+.directory-issue-summary{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.directory-issue-badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 7px;background:#fcf2e4;color:#66441c;font-size:11px;font-weight:750}.directory-issue-badge>span{width:6px;height:6px;border-radius:50%;background:#956424}.directory-issue-badge.urgent{background:#fceaf0;color:#8d263e}.directory-issue-badge.urgent>span{background:#bf3655}
+
+/* Compact controls and aligned data labels on the two store screens. */
+#reporting-period,#store-sort{background:#f5f8fd;border-color:#d7e3f4;color:#20395e;border-radius:9px;min-height:44px}
+#reporting-period:focus-visible,#store-sort:focus-visible{outline:2px solid var(--photios-blue);outline-offset:2px}
+.directory-toolbar{background:#edf3fb;border:1px solid #e0e9f6;border-radius:12px}.directory-toolbar small,.directory-toolbar label span{color:#455c7e}
+.directory-metrics b,.store-revenue,.score-metrics strong,.score-revenue strong,.chart-summary strong{font-variant-numeric:tabular-nums}
+.line-weeks{margin-left:31px;gap:0}.line-weeks button{font-size:10px}
+.directory-issue-summary{margin-top:6px}.directory-issue-badge{padding:2px 6px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -584,12 +594,23 @@ function periodPicker() {
   </label>`;
 }
 
-function wirePeriods(refresh) {
-  main.querySelector('#reporting-period').onchange = event => {
-    [monthIndex, weekIndex] = event.target.value.split(':').map(Number);
-    refresh();
-    main.querySelector('#reporting-period').focus({ preventScroll: true });
+function wireStoreSelect(id, onChange) {
+  const control = main.querySelector('#' + id);
+  let pointerSelection = false;
+  control.onpointerdown = () => { pointerSelection = true; };
+  control.onkeydown = () => { pointerSelection = false; };
+  control.onchange = () => {
+    const restoreFocus = !pointerSelection && control.matches(':focus-visible');
+    onChange(control.value);
+    if (restoreFocus) main.querySelector('#' + id).focus({ preventScroll: true });
   };
+}
+
+function wirePeriods(refresh) {
+  wireStoreSelect('reporting-period', value => {
+    [monthIndex, weekIndex] = value.split(':').map(Number);
+    refresh();
+  });
 }
 
 function openStoreIssues(name) {
@@ -613,16 +634,15 @@ function storeOverview() {
       const issues = openStoreIssues(name);
       return `<button class="store-card" data-store-detail="${index}"><span class="group-top"><strong>${name}</strong><strong class="store-revenue">${money.format(revenue)}</strong></span>
         <span class="directory-metrics"><span><b>${visits}</b> visits</span><span><b>${bought}</b> purchases</span><span>${Math.round(bought / visits * 100)}%</span></span>
-        ${issues.map(issue => `<span class="directory-issue ${issue.urgent ? 'urgent' : ''}">
-          <span class="directory-issue-heading"><strong>${issue.title}</strong><small>${issue.urgent ? 'Urgent · ' : ''}${storeIssueStatus(issue)}</small></span>
-          <span class="directory-issue-text">${issue.stores.find(store => store.name === name).quotes[0]}</span>
-        </span>`).join('')}</button>`;
+        ${issues.length ? `<span class="directory-issue-summary">${[[true, 'urgent'], [false, 'other']].map(([isUrgent, label]) => {
+          const count = issues.filter(issue => Boolean(issue.urgent) === isUrgent).length;
+          return count ? `<span class="directory-issue-badge ${label}"><span aria-hidden="true"></span>${count} ${isUrgent ? 'urgent' : 'open'} ${count === 1 ? 'issue' : 'issues'}</span>` : '';
+        }).join('')}</span>` : ''}</button>`;
     }).join('')}</div>`, { parent: home });
-  main.querySelector('#store-sort').onchange = event => {
-    storeSort = event.target.value;
+  wireStoreSelect('store-sort', value => {
+    storeSort = value;
     storeOverview();
-    main.querySelector('#store-sort').focus();
-  };
+  });
   wirePeriods(storeOverview);
   main.querySelectorAll('[data-store-detail]').forEach(button => {
     button.onclick = () => {
@@ -737,7 +757,7 @@ function showStore(index, parent, chartMode = 'visits', chartWeek = monthIndex <
     const canvas = plot.querySelector('canvas');
     const ctx = canvas.getContext('2d');
     const left = 18, right = 622, top = 15, bottom = 176;
-    const points = values.map((value, i) => [left + (right - left) * i / (values.length - 1), bottom - (bottom - top) * value / max]);
+    const points = values.map((value, i) => [640 * (i + 0.5) / values.length, bottom - (bottom - top) * value / max]);
     ctx.strokeStyle = '#e6e0ef';
     ctx.lineWidth = 2;
     [top, (top + bottom) / 2, bottom].forEach(y => {
